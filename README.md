@@ -1,6 +1,6 @@
 # Stripe Deposit Exceptions
 
-[![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-1.4.3-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
+[![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-1.5.6-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
 
 [![CI](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml) [![PRs](https://img.shields.io/github/issues-pr/drakeg/stripe-deposit-exceptions)](https://github.com/drakeg/stripe-deposit-exceptions/pulls)
 
@@ -14,3 +14,7 @@ Or mkdir -p output && docker compose run --rm reconcile (fresh output directory)
 
 Stripe reference: https://docs.stripe.com/reports/payout-reconciliation. Dependency notices: see licenses directory. Project license not selected; private prototype.
 
+
+## Branding and pilot
+
+Set firm_name, accent_color (six-digit hex) and optional logo (local PNG relative to configuration) in JSON. See [pilot scope and timing protocol](PILOT.md). Reports embed the logo and require no internet.

@@ -20,5 +20,7 @@
     "po_normal": "100.00",
     "po_ambiguous": "200.00",
     "po_late": "300.00"
-  }
+  },
+  "accent_color": "#245467",
+  "logo": "logo.png"
 }
