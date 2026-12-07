@@ -1,0 +1,5 @@
+Date,Amount,Description,ID
+2026-11-11,100.00,Stripe settlement,b1
+2026-11-21,200.00,Stripe settlement,b2
+2026-11-22,200.00,Other deposit,b3
+2026-12-01,300.00,Stripe settlement,b4

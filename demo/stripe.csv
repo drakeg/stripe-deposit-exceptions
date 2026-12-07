@@ -1,0 +1,5 @@
+automatic_payout_id,automatic_payout_effective_at,balance_transaction_id,currency,net
+po_normal,2026-11-10 00:00:00,txn_1,usd,120.00
+po_normal,2026-11-10 00:00:00,txn_2,usd,-20.00
+po_ambiguous,2026-11-20 00:00:00,txn_3,usd,200.00
+po_late,2026-11-30 00:00:00,txn_4,usd,300.00

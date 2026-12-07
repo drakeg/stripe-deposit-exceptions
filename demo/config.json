@@ -1,0 +1,24 @@
+{
+  "firm_name": "Harbor Ledger (fictional)",
+  "currency": "USD",
+  "stripe_timezone": "UTC",
+  "stripe_date_format": "%Y-%m-%d %H:%M:%S",
+  "bank_date_format": "%Y-%m-%d",
+  "bank_credit_sign": 1,
+  "bank_columns": {
+    "date": "Date",
+    "amount": "Amount",
+    "description": "Description",
+    "id": "ID"
+  },
+  "bank_start": "2026-11-01",
+  "bank_end": "2026-12-05",
+  "days_before": 0,
+  "days_after": 5,
+  "post_close_days": 5,
+  "summary_totals": {
+    "po_normal": "100.00",
+    "po_ambiguous": "200.00",
+    "po_late": "300.00"
+  }
+}

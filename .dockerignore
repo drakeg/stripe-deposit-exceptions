@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!reconcile.py
+!report.html.j2
+!licenses/
+!licenses/*.txt
