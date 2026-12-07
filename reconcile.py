@@ -39,7 +39,7 @@ def branding(config, directory):
     return {"name": name, "accent": accent, "logo": uri}
 
 def cents(value):
-    if not re.fullmatch(r"[+-]?[0-9]{1,12}(?:\.[0-9]{1,2})?", value):
+    if not isinstance(value,str) or not re.fullmatch(r"[+-]?[0-9]{1,12}(?:\.[0-9]{1,2})?", value):
         raise InputError("expected signed decimal USD major units")
     return int(Decimal(value)*100)
 
@@ -75,13 +75,13 @@ def reconcile(stripe, bank, config, close):
     if type(sign) is not int or sign not in (1,-1):
         raise InputError("bank credit sign must be 1 or -1")
     mapping = config["bank_columns"]
-    if not isinstance(mapping, dict) or set(mapping) != {"date","amount","description","id"} or not all(isinstance(v,str) and v for v in mapping.values()) or len(set(mapping.values())) != len(mapping):
-        raise InputError("bank mapping requires distinct date, amount, description and id")
+    if not isinstance(mapping, dict) or set(mapping) not in ({"date","amount","description","id"},{"date","amount","description"}) or not all(isinstance(v,str) and v for v in mapping.values()) or len(set(mapping.values())) != len(mapping):
+        raise InputError("bank mapping requires distinct date, amount and description; id is optional")
     srows, brows = [], []
     seen = set()
     for i,r in records(stripe, ["automatic_payout_id","automatic_payout_effective_at","balance_transaction_id","currency","net"], "Stripe"):
         try:
-            pid, tid = r["automatic_payout_id"], r["balance_transaction_id"]
+            pid, tid = r["automatic_payout_id"].strip(), r["balance_transaction_id"].strip()
             if not pid.startswith("po_") or not tid:
                 raise InputError("missing payout or transaction identifier")
             if tid in seen:
@@ -100,14 +100,15 @@ def reconcile(stripe, bank, config, close):
         try:
             d = datetime.strptime(r[mapping["date"]],config["bank_date_format"]).date()
             amount = cents(r[mapping["amount"]])*sign
-            ident = r[mapping["id"]]
-            if not ident:
-                raise InputError("missing bank transaction identifier")
-            if ident in seen:
-                raise InputError("duplicate bank transaction identifier")
+            ident = r[mapping["id"]].strip() if "id" in mapping else None
+            if "id" in mapping:
+                if not ident:
+                    raise InputError("missing bank transaction identifier")
+                if ident in seen:
+                    raise InputError("duplicate bank transaction identifier")
+                seen.add(ident)
             if not coverage_start <= d <= coverage_end:
                 raise InputError("date outside declared coverage")
-            seen.add(ident)
             brows.append((i,d,amount,r[mapping["description"]]))
         except InputError as exc:
             raise InputError(f"Bank record {i}: {exc}") from None
@@ -122,6 +123,8 @@ def reconcile(stripe, bank, config, close):
         if any(a!=b or total<=0 for _,a,b,total,_ in payouts):
             raise InputError("inconsistent payout dates or nonpositive payout total")
         summary=config.get("summary_totals")
+        if summary is not None and not isinstance(summary, dict):
+            raise InputError("summary_totals must be an object keyed by payout ID")
         if summary is not None and {p:cents(v) for p,v in summary.items()} != {p:t for p,_,_,t,_ in payouts}:
             raise InputError("supplied payout summary totals differ")
         db.execute("create table payouts as select pid,min(day) as day,sum(cents) as cents from stripe group by pid")

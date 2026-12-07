@@ -73,5 +73,5 @@ footer { border-top:1px solid #cdd3d5; margin-top:32px; padding-top:12px; font-s
 <h2>Matched during close period</h2>
 {% set matched = results|selectattr("status","equalto","Matched")|list %}
 {% if matched %}{{ report_table(matched) }}{% else %}<p>No confirmed unique matches during the close period.</p>{% endif %}
-<footer>Record numbers count the header as record 1. Coverage is declared by the operator; the report does not verify statement completeness. Prepared for review, not ledger posting. Developed by Mad Mallard Solutions.</footer>
+<footer>Record numbers count the header as record 1. {% if "id" not in config.bank_columns %}Bank export has no transaction identifiers; distinct source records are retained, including identical-looking deposits. {% endif %}Coverage is declared by the operator; the report does not verify statement completeness. Prepared for review, not ledger posting. Developed by Mad Mallard Solutions.</footer>
 </main></body></html>

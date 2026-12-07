@@ -8,3 +8,6 @@ Configurable logo/accent; desktop/narrow/print inspection; pilot scope and timin
 
 
 Branded report and pilot protocol implemented. Nine tests passed on updated dependencies; desktop/narrow/print renders generated on previous dependency versions. Visual inspection and large-table validation outstanding.
+
+## Pilot hardening — in progress
+Optional bank transaction IDs, conservative duplicate handling and neighboring payout competition implemented. Twelve local tests passed and fictional demo generated. Visual/print validation remains outstanding.
