@@ -1,3 +1,77 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stripe deposit reconciliation</title><style>
-body{font:15px/1.55 system-ui,sans-serif;color:#202b31;margin:32px auto;max-width:1120px;padding:0 16px}h1{font-size:27px;margin-bottom:0}header{border-bottom:2px solid #344b54}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #aaa;overflow-wrap:anywhere}th{background:#eee}small{color:#49565c}footer{margin-top:32px;border-top:1px solid #aaa}@media(max-width:640px){table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 8px}td:before{content:attr(data-label) ": ";font-weight:bold}tr{border-bottom:1px solid #aaa;padding:10px 0}}@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}td{padding:5px}}
-</style><header><strong>{{ config.firm_name }}</strong><h1>Stripe deposit reconciliation</h1><p>Close: {{ close }} · USD · Bank coverage {{ config.bank_start }} through {{ config.bank_end }}</p></header><p>Review exceptions first. Exact amount and date-window matches are suggestions, not accounting decisions.</p><p>{% for status,n in counts|dictsort %}{{ status }}: {{ n }} &nbsp; {% endfor %}</p><table><thead><tr><th>Payout / date</th><th>USD</th><th>Decision</th><th>Source evidence</th></tr></thead><tbody>{% for r in results %}<tr><td data-label="Payout">{{ r.payout }}<br>{{ r.date }}</td><td data-label="USD">{{ r.amount }}</td><td data-label="Decision"><strong>{{ r.status }}</strong><br>{{ r.reason }}</td><td data-label="Evidence">Stripe records {{ r.stripe_rows }}<br>{{ r.bank_evidence }}</td></tr>{% endfor %}</tbody></table><footer><small>Prepared for review. Record numbers include the header as record 1. Developed by Mad Mallard Solutions.</small></footer></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Stripe deposit reconciliation — {{ close }}</title>
+<style>
+:root { --accent: {{ brand.accent }}; }
+* { box-sizing: border-box; }
+body { font: 15px/1.5 system-ui, sans-serif; color: #202a30; background: #f2f3f3; margin: 0; }
+main { max-width: 1160px; margin: 24px auto; background: white; padding: 36px; }
+header { border-top: 5px solid var(--accent); padding-top: 16px; }
+.firm { display:flex; align-items:center; gap:12px; font-weight:650; overflow-wrap:anywhere; }
+.firm img { max-width:120px; max-height:54px; object-fit:contain; }
+h1 { font-size: 29px; letter-spacing:-.025em; line-height:1.15; margin:20px 0 8px; }
+h2 { font-size:18px; margin:24px 0 8px; }
+.meta { color:#49545a; font-size:13px; }
+.summary { display:flex; flex-wrap:wrap; gap:0; border-block:1px solid #cdd3d5; margin:20px 0; }
+.summary div { flex:1 1 125px; padding:12px 14px; border-right:1px solid #cdd3d5; }
+.summary div:last-child { border-right:none; }
+.summary strong { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+.note { border-left:3px solid var(--accent); padding:8px 12px; background:#f6f7f7; }
+table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:13px; }
+th,td { text-align:left; vertical-align:top; padding:10px 8px; border-bottom:1px solid #d5d9da; overflow-wrap:anywhere; }
+th { background:#edf0f1; font-weight:650; }
+th:nth-child(1){width:21%} th:nth-child(2){width:12%} th:nth-child(3){width:28%}
+.money { text-align:right; font-variant-numeric:tabular-nums; }
+.status { display:block; font-weight:700; }
+.detail { display:block; margin-top:4px; color:#49545a; }
+footer { border-top:1px solid #cdd3d5; margin-top:32px; padding-top:12px; font-size:12px; color:#49545a; }
+@media(max-width:640px) {
+ main { margin:0; padding:18px; } h1{font-size:25px}
+ table,tbody,tr,td { display:block; width:100%; } thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ td { padding:4px 0; border:0; } td::before { content:attr(data-label); display:block; font-size:11px; font-weight:650; text-transform:uppercase; }
+ tr { padding:12px 0; border-bottom:1px solid #cdd3d5; } .money{text-align:left}
+}
+@page { size:auto; margin:14mm; }
+@media print {
+ body{background:white} main{margin:0;padding:0;max-width:none} h1{font-size:23pt}
+ table{display:table;font-size:9pt} thead{position:static;clip-path:none;width:auto;height:auto;overflow:visible;display:table-header-group}
+ tbody{display:table-row-group} tr{display:table-row;break-inside:avoid} td{display:table-cell;width:auto;padding:6px} td::before{display:none}
+ .money{text-align:right} h2{break-after:avoid} .summary{break-inside:avoid} .summary div{padding:6px;flex-basis:90px}
+}
+</style>
+</head>
+<body><main>
+<header>
+<div class="firm">{% if brand.logo %}<img src="{{ brand.logo }}" alt="">{% endif %}{{ brand.name }}</div>
+<h1>Stripe deposit reconciliation</h1>
+<div class="meta">Close period: {{ close.replace(day=1) }} – {{ close }} · USD</div>
+<div class="meta">Bank coverage: {{ config.bank_start }} – {{ config.bank_end }} · Window: {{ config.days_before }} days before / {{ config.days_after }} days after payout</div>
+</header>
+<div class="summary" aria-label="Payout counts">
+{% for status in ["Ambiguous","Review","Pending","Late match","Matched"] %}
+<div><strong>{{ counts.get(status,0) }}</strong>{{ status }}</div>
+{% endfor %}
+</div>
+<p class="note">Start with ambiguous and unresolved payouts. A late match is an identified deposit after the close date, not an unresolved payout. Review the evidence before recording accounting decisions.</p>
+{% macro report_table(rows) %}
+<table><thead><tr><th scope="col">Payout / date</th><th scope="col" class="money">USD</th><th scope="col">Decision / window</th><th scope="col">Source evidence</th></tr></thead><tbody>
+{% for r in rows %}
+<tr><td data-label="Payout">{{ r.payout }}<span class="detail">{{ r.date }}</span></td>
+<td data-label="USD" class="money">{{ r.amount }}</td>
+<td data-label="Decision"><span class="status">{{ r.status }}</span>{{ r.reason }}<span class="detail">{{ r.window }}</span></td>
+<td data-label="Source evidence">Stripe records {{ r.stripe_rows }}<span class="detail">{{ r.bank_evidence }}</span></td></tr>
+{% endfor %}
+</tbody></table>
+{% endmacro %}
+<h2>Exceptions and late arrivals</h2>
+{% set exceptions = results|rejectattr("status","equalto","Matched")|list %}
+{% if exceptions %}{{ report_table(exceptions) }}{% else %}<p>No exceptions in the supplied exports.</p>{% endif %}
+<h2>Matched during close period</h2>
+{% set matched = results|selectattr("status","equalto","Matched")|list %}
+{% if matched %}{{ report_table(matched) }}{% else %}<p>No confirmed unique matches during the close period.</p>{% endif %}
+<footer>Record numbers count the header as record 1. Coverage is declared by the operator; the report does not verify statement completeness. Prepared for review, not ledger posting. Developed by Mad Mallard Solutions.</footer>
+</main></body></html>

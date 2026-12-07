@@ -18,3 +18,5 @@
 
 
 !/.dockerignore
+
+!/demo/logo.png

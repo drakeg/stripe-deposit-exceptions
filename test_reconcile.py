@@ -1,7 +1,7 @@
 import unittest, json, tempfile
 from pathlib import Path
 from datetime import date
-from reconcile import reconcile, cents, safe
+from reconcile import reconcile, cents, safe, branding, InputError
 
 class MatchingTests(unittest.TestCase):
     def setUp(self):
@@ -44,3 +44,22 @@ class MatchingTests(unittest.TestCase):
             self.b=p
             self.assertEqual(next(r for r in self.run_demo() if r["payout"]=="po_late")["status"],"Review")
 
+
+    def test_branding(self):
+        brand=branding(self.c,Path("demo"))
+        self.assertTrue(brand["logo"].startswith("data:image/png;base64,"))
+        self.c["accent_color"]="red; background:url(https://example.com)"
+        with self.assertRaises(InputError): branding(self.c,Path("demo"))
+
+    def test_duplicate_bank(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bank.csv"
+            p.write_text(self.b.read_text()+self.b.read_text().splitlines()[1]+"\n")
+            self.b=p
+            with self.assertRaisesRegex(InputError,"duplicate bank transaction identifier"): self.run_demo()
+
+    def test_competitor_evidence(self):
+        result=self.run_demo()
+        self.assertIn("po_ambiguous", next(r for r in result if r["payout"]=="po_ambiguous")["bank_evidence"])
+        self.assertEqual(result[0]["status"],"Ambiguous")
+        self.assertIn("2026-11-20",result[0]["window"])
