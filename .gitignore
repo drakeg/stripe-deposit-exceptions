@@ -20,3 +20,11 @@
 !/.dockerignore
 
 !/demo/logo.png
+!/web/
+!/web/**/*.py
+!/web/**/
+!/web/templates/*.html
+!/pyproject.toml
+!/vercel.json
+/data/
+/staticfiles/
