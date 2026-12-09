@@ -63,3 +63,40 @@ class MatchingTests(unittest.TestCase):
         self.assertIn("po_ambiguous", next(r for r in result if r["payout"]=="po_ambiguous")["bank_evidence"])
         self.assertEqual(result[0]["status"],"Ambiguous")
         self.assertIn("2026-11-20",result[0]["window"])
+
+    def test_bank_without_ids(self):
+        import csv
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bank.csv"
+            with self.b.open() as source, p.open("w",newline="") as dest:
+                reader=csv.DictReader(source)
+                writer=csv.DictWriter(dest,fieldnames=["Date","Amount","Description"])
+                writer.writeheader()
+                for row in reader:
+                    del row["ID"]
+                    writer.writerow(row)
+            self.b=p
+            del self.c["bank_columns"]["id"]
+            self.assertEqual(next(r for r in self.run_demo() if r["payout"]=="po_normal")["status"],"Matched")
+            with p.open("a") as f:
+                f.write("2026-11-11,100.00,Stripe settlement\n")
+            result=next(r for r in self.run_demo() if r["payout"]=="po_normal")
+            self.assertEqual(result["status"],"Ambiguous")
+            self.assertIn("Bank record 2",result["bank_evidence"])
+            self.assertIn("Bank record 6",result["bank_evidence"])
+
+    def test_invalid_summary(self):
+        self.c["summary_totals"]=[]
+        with self.assertRaisesRegex(InputError,"summary_totals"): self.run_demo()
+
+    def test_neighboring_payout_competes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"stripe.csv"
+            p.write_text(self.s.read_text()+"po_next,2026-12-01 00:00:00,txn_9,usd,300.00\n")
+            self.s=p
+            del self.c["summary_totals"]
+            result=self.run_demo()
+            self.assertEqual(len(result),3)
+            late=next(r for r in result if r["payout"]=="po_late")
+            self.assertEqual(late["status"],"Ambiguous")
+            self.assertIn("po_next",late["bank_evidence"])
