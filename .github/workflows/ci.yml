@@ -11,6 +11,10 @@ jobs:
         with:
           python-version: '3.15'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -v
+      - run: python -m unittest -v test_reconcile
+      - run: python manage.py check
+      - run: python manage.py migrate --noinput
+      - run: python manage.py collectstatic --noinput
+      - run: python -c "from web.wsgi import application; assert callable(application)"
       - run: python reconcile.py --stripe demo/stripe.csv --bank demo/bank.csv --config demo/config.json --close 2026-11-30 --out output
 

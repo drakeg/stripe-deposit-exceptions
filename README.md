@@ -1,10 +1,10 @@
 # Stripe Deposit Exceptions
 
-[![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-1.5.6-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
+[![Python](https://img.shields.io/badge/Python-3.15-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-2.0.1-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
 
 [![CI](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml) [![PRs](https://img.shields.io/github/issues-pr/drakeg/stripe-deposit-exceptions)](https://github.com/drakeg/stripe-deposit-exceptions/pulls)
 
-Local-only prototype for one USD automatic Stripe account and one bank. No ledger posting. Python 3.13: create a venv, install requirements.txt, then run:
+Local-only prototype for one USD automatic Stripe account and one bank. No ledger posting. Python 3.15: create a venv, install requirements.txt, then run:
 
 ```sh
 python reconcile.py --stripe demo/stripe.csv --bank demo/bank.csv --config demo/config.json --close 2026-11-30 --out output

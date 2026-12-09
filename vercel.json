@@ -1,1 +1,1 @@
-{"framework":"django","buildCommand":"python manage.py collectstatic --noinput"}
+{"framework":"django","buildCommand":"BUILD_STATIC=1 python manage.py collectstatic --noinput"}
