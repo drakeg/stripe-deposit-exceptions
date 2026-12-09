@@ -18,3 +18,5 @@ Stripe reference: https://docs.stripe.com/reports/payout-reconciliation. Depende
 ## Branding and pilot
 
 Set firm_name, accent_color (six-digit hex) and optional logo (local PNG relative to configuration) in JSON. See [pilot scope and timing protocol](PILOT.md). Reports embed the logo and require no internet.
+
+Hosted deployment pins Python 3.14 (Vercel supported runtime); CI tests 3.14 and 3.15. Docker retains 3.15. Configure DATABASE_URL and DJANGO_SECRET_KEY before enabling hosted authentication.

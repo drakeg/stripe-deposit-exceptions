@@ -5,11 +5,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.15'
+          python-version: ${{ matrix.python }}
       - run: pip install -r requirements.txt
       - run: python -m unittest -v test_reconcile
       - run: python manage.py check
