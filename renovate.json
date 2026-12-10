@@ -2,5 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "Vercel runtime must be manually validated before upgrades",
+      "matchFileNames": [
+        ".python-version"
+      ],
+      "enabled": false
+    }
   ]
 }

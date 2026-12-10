@@ -30,3 +30,5 @@
 /staticfiles/
 
 !/.python-version
+.vercel
+.env*
