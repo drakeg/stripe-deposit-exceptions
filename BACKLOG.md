@@ -4,3 +4,5 @@
 2. Expand safety tests and simplify configuration for pilot operators.
 3. Validate pilot export formats and run observed timing trial.
 4. Live integrations, ledger posting, multicurrency, manual payouts, hosted portal (not authorized for MVP).
+
+Next: guided bank mapping configuration, browser visual/filter testing, production migrations and owner setup, Docker web service. Large interactive exports remain CLI-only.
