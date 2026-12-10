@@ -5,4 +5,4 @@ MarkupSafe==3.0.4
 Django==5.2.17
 dj-database-url==3.0.1
 psycopg[binary]==3.3.10
-whitenoise==6.11.0
+whitenoise==6.12.0
