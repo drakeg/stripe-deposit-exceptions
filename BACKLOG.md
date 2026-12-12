@@ -6,3 +6,5 @@
 4. Live integrations, ledger posting, multicurrency, manual payouts, hosted portal (not authorized for MVP).
 
 Next: guided bank mapping configuration, browser visual/filter testing, production migrations and owner setup, Docker web service. Large interactive exports remain CLI-only.
+
+Next: Docker web service, production database initialization and browser-level pilot validation. Guided client configuration implemented.
