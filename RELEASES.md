@@ -8,3 +8,5 @@ Unreleased Sprint 2: offline branding, exceptions-first report, clearer validati
 Unreleased pilot hardening: optional bank IDs, retained duplicate-looking deposits and summary validation; 12 local regression tests passed.
 
 Unreleased: authenticated browser review with status filters, source evidence and both report downloads from one upload; add five web regression tests.
+
+Unreleased: guided client administration, validated bank mappings and report branding; four additional web tests.

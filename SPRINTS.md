@@ -15,3 +15,5 @@ Optional bank transaction IDs, conservative duplicate handling and neighboring p
 Web deployment: Vercel rejected Python 3.15; pin 3.14 for hosted builds and test both versions in CI. Persistent hosted database and live smoke tests outstanding.
 
 Sprint 4 increment: browser review, status filters, both report downloads from a single upload, authentication and client isolation regression tests. Local Python 3.15: 17 tests passed. Hosted verification pending.
+
+Sprint 4: guided client configuration and mapping implemented; existing configuration preserved. Nine Django tests and twelve engine tests pass on Python 3.15 with Django 6.1.4.

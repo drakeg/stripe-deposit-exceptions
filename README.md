@@ -22,3 +22,5 @@ Set firm_name, accent_color (six-digit hex) and optional logo (local PNG relativ
 Hosted deployment pins Python 3.14 (Vercel supported runtime); CI tests 3.14 and 3.15. Docker retains 3.15. Configure DATABASE_URL and DJANGO_SECRET_KEY before enabling hosted authentication.
 
 Browser review: sign in, choose an assigned client, upload both CSV exports and enter the coverage dates. Filter the resulting payout table and download either report from the same page. Raw exports and generated results are not retained on the server. Interactive reports exceeding 1 MiB combined must use the offline CLI.
+
+Client setup: in Django administration, choose Clients → Add. Assign members, enter exact bank CSV headers, choose date format and credit sign, set matching windows and report branding. No JSON editing required. USD/UTC remains mandatory.
