@@ -85,3 +85,19 @@ class ClientConfigurationTests(TestCase):
         self.member.save()
         self.client.force_login(self.member)
         self.assertEqual(self.client.get("/admin/web/client/add/").status_code,403)
+
+class DeploymentHostTests(TestCase):
+    def test_branch_alias_from_platform_metadata(self):
+        import os
+        import subprocess
+        import sys
+        alias = "stripe-deposit-exceptions-git-example-team.vercel.app"
+        env = dict(os.environ, VERCEL="1", BUILD_STATIC="1",
+                   VERCEL_BRANCH_URL=alias, VERCEL_URL="deployment.vercel.app",
+                   DJANGO_ALLOWED_HOSTS="localhost")
+        script = ("from web import settings; "
+                  "assert " + repr(alias) + " in settings.ALLOWED_HOSTS; "
+                  "assert 'https://" + alias + "' in settings.CSRF_TRUSTED_ORIGINS; "
+                  "assert '*' not in settings.ALLOWED_HOSTS; "
+                  "assert '.vercel.app' not in settings.ALLOWED_HOSTS")
+        subprocess.run([sys.executable,"-c",script],env=env,check=True)
