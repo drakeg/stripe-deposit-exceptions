@@ -46,3 +46,42 @@ class ReviewTests(TestCase):
     def test_invalid_close(self):
         self.client.force_login(self.member)
         self.assertEqual(self.client.post("/reconcile/",self.payload(close="2026-11-29")).status_code,400)
+
+class ClientConfigurationTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_superuser(username="owner",password="test-only-owner-password-123")
+        self.member = get_user_model().objects.create_user(username="member",password="test-only-member-password-123")
+        self.data = dict(name="New client",members=[self.member.pk],firm_name="",accent_color="#245467",
+                         bank_date="Posted",bank_amount="Credit",bank_description="Memo",bank_id="",
+                         bank_date_format="%m/%d/%Y",stripe_date_format="%Y-%m-%d %H:%M:%S",
+                         bank_credit_sign="-1",days_before=1,days_after=5,post_close_days=5)
+    def test_owner_can_create_configuration(self):
+        self.client.force_login(self.owner)
+        url="/admin/web/client/add/"
+        self.assertContains(self.client.get(url),"Bank export mapping")
+        response=self.client.post(url,self.data)
+        self.assertEqual(response.status_code,302, response.context and response.context.get("errors"))
+        account=Client.objects.get(name="New client")
+        self.assertEqual(account.configuration["bank_columns"],{"date":"Posted","amount":"Credit","description":"Memo"})
+        self.assertEqual(account.configuration["bank_credit_sign"],-1)
+        self.assertEqual(account.configuration["firm_name"],"New client")
+        self.assertTrue(account.members.filter(pk=self.member.pk).exists())
+    def test_duplicate_mapping_and_invalid_window(self):
+        from .forms import ClientConfigurationForm
+        form=ClientConfigurationForm(data={**self.data,"bank_amount":"Posted","days_after":32})
+        self.assertFalse(form.is_valid())
+        self.assertIn("days_after",form.errors)
+        self.assertIn("Bank column names must be distinct.",form.non_field_errors())
+    def test_edit_preserves_existing_extra_configuration(self):
+        from .forms import ClientConfigurationForm
+        account=Client.objects.create(name="Existing",configuration={"summary_totals":{"po_demo":"5.00"},"logo":"logo.png","bank_date_format":"%d-%m-%Y"})
+        form=ClientConfigurationForm(instance=account,data={**self.data,"bank_date_format":"%d-%m-%Y"})
+        self.assertTrue(form.is_valid(),form.errors)
+        saved=form.save()
+        self.assertEqual(saved.configuration["summary_totals"],{"po_demo":"5.00"})
+        self.assertEqual(saved.configuration["logo"],"logo.png")
+    def test_staff_without_owner_permissions_cannot_manage_clients(self):
+        self.member.is_staff=True
+        self.member.save()
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get("/admin/web/client/add/").status_code,403)
