@@ -1,9 +1,9 @@
-import csv, io, json, tempfile
+import base64, csv, io, tempfile
 from pathlib import Path
 from datetime import date
 from collections import Counter
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
 from django.shortcuts import render, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.db import connection
@@ -38,7 +38,11 @@ def home(request):
 @login_required
 @require_POST
 def run(request):
-    client = get_object_or_404(clients(request.user),pk=request.POST.get("client"))
+    try:
+        client_id = int(request.POST.get("client", ""))
+    except ValueError:
+        raise Http404 from None
+    client = get_object_or_404(clients(request.user),pk=client_id)
     try:
         uploads = [request.FILES[k] for k in ("stripe","bank")]
         if sum(f.size for f in uploads) > 3*1024*1024:
@@ -48,30 +52,34 @@ def run(request):
         config["firm_name"] = config.get("firm_name") or client.name
         config.update(bank_start=request.POST["bank_start"],bank_end=request.POST["bank_end"])
         close = date.fromisoformat(request.POST["close"])
-        if request.POST.get("format") not in ("html","csv"):
-            raise InputError("Choose HTML or CSV")
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d)
-            paths=[root/"stripe.csv", root/"bank.csv"]
-            for upload,path in zip(uploads,paths):
+            root = Path(d)
+            paths = [root / "stripe.csv", root / "bank.csv"]
+            for upload, path in zip(uploads, paths):
                 with path.open("wb") as out:
                     for chunk in upload.chunks():
                         out.write(chunk)
-            results=reconcile(*paths,config,close)
-            if request.POST["format"]=="csv":
-                stream=io.StringIO()
-                fields=["payout","date","amount","status","reason","window","stripe_rows","bank_evidence"]
-                writer=csv.DictWriter(stream,fieldnames=fields)
-                writer.writeheader()
-                writer.writerows({k:safe(v) for k,v in r.items()} for r in results if r["status"]!="Matched")
-                response=HttpResponse(stream.getvalue(),content_type="text/csv; charset=utf-8")
-                response["Content-Disposition"]='attachment; filename="exceptions.csv"'
-            else:
-                env=Environment(loader=FileSystemLoader(Path(__file__).resolve().parent.parent),autoescape=select_autoescape(default=True))
-                content=env.get_template("report.html.j2").render(results=results,close=close,config=config,brand=branding(config,root),counts=Counter(r["status"] for r in results))
-                response=HttpResponse(content,content_type="text/html; charset=utf-8")
-                response["Content-Disposition"]='attachment; filename="report.html"'
-            return response
+            results = reconcile(*paths, config, close)
+            counts = Counter(r["status"] for r in results)
+            env = Environment(loader=FileSystemLoader(Path(__file__).resolve().parent.parent),
+                              autoescape=select_autoescape(default=True))
+            report = env.get_template("report.html.j2").render(
+                results=results, close=close, config=config,
+                brand=branding(config, root), counts=counts)
+            stream = io.StringIO()
+            fields = ["payout", "date", "amount", "status", "reason", "window", "stripe_rows", "bank_evidence"]
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows({k:safe(v) for k,v in r.items()} for r in results if r["status"] != "Matched")
+            # Downloads live only in the returned browser document. No server-side result retention.
+            encode = lambda value: base64.b64encode(value.encode("utf-8")).decode("ascii")
+            if len(report.encode("utf-8")) + len(stream.getvalue().encode("utf-8")) > 1024 * 1024:
+                raise InputError("Report exceeds the interactive review size limit; use the offline CLI.")
+            statuses = [(status, counts[status]) for status in ("Ambiguous", "Review", "Pending", "Late match", "Matched")]
+            return render(request, "review.html", {
+                "client": client, "close": close, "results": results, "statuses": statuses,
+                "report_data": encode(report), "csv_data": encode(stream.getvalue()),
+            })
     except InputError as exc:
         message=str(exc)
     except Exception:

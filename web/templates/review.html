@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+main{max-width:1120px} .review-head{margin:26px 0 18px}.review-head h1{margin:0;font-size:28px}.muted{color:#526169}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.summary button{flex:1 1 115px;text-align:left;margin:0;background:white;color:#203039;border:1px solid #b8c6cc;padding:12px}.summary button[aria-pressed=true]{border:2px solid #245467;background:#edf4f6}.summary strong{display:block;font-size:24px}.downloads{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}.downloads a{padding:8px 12px;border:1px solid #245467;text-decoration:none;font-weight:600}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #dbe2e5;vertical-align:top;overflow-wrap:anywhere}th{background:#f1f4f5}td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}details{max-width:360px}summary{cursor:pointer}.status{font-weight:600;white-space:nowrap}tr[hidden]{display:none}
+</style>
+<div class="review-head"><a href="{% url 'home' %}">← New reconciliation</a><h1>{{ client.name }} · {{ close|date:"F Y" }}</h1><p class="muted">Review candidate matches and evidence before making accounting decisions.</p></div>
+<div class="summary" aria-label="Filter results">
+<button type="button" data-filter="all" aria-pressed="true"><strong>{{ results|length }}</strong>All payouts</button>
+{% for status,count in statuses %}<button type="button" data-filter="{{ status }}" aria-pressed="false"><strong>{{ count }}</strong>{{ status }}</button>{% endfor %}
+</div>
+<div class="downloads"><a download="report.html" href="data:text/html;base64,{{ report_data }}">Download printable report</a><a download="exceptions.csv" href="data:text/csv;base64,{{ csv_data }}">Download exceptions CSV</a></div>
+<p class="muted">Downloads contain the full reconciliation or all exceptions, regardless of the selected filter. Results are not stored by the server.</p>
+<div class="table-wrap"><table><thead><tr><th>Payout</th><th>Date</th><th>USD</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
+{% for result in results %}<tr data-status="{{ result.status }}"><td>{{ result.payout }}</td><td>{{ result.date }}</td><td>{{ result.amount }}</td><td class="status">{{ result.status }}</td><td>{{ result.reason }}<details><summary>Source records</summary><p>Window: {{ result.window }}</p><p>Stripe records: {{ result.stripe_rows }}</p><p>{{ result.bank_evidence }}</p></details></td></tr>{% empty %}<tr><td colspan="5">No payouts for this close.</td></tr>{% endfor %}
+</tbody></table></div>
+<p id="filter-count" role="status" class="muted"></p>
+<script>
+const filters = document.querySelectorAll('[data-filter]');
+const rows = document.querySelectorAll('[data-status]');
+filters.forEach(button => button.addEventListener('click', () => {
+  filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  let visible = 0;
+  rows.forEach(row => { row.hidden = button.dataset.filter !== 'all' && row.dataset.status !== button.dataset.filter; if (!row.hidden) visible++; });
+  document.getElementById('filter-count').textContent = visible + ' payouts shown';
+}));
+</script>
+{% endblock %}

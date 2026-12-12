@@ -6,3 +6,5 @@ Unreleased — initial reconciliation prototype; six local tests passed and Dock
 Unreleased Sprint 2: offline branding, exceptions-first report, clearer validation, pilot scope; nine regression tests passed with DuckDB 1.5.6 and MarkupSafe 3.0.4.
 
 Unreleased pilot hardening: optional bank IDs, retained duplicate-looking deposits and summary validation; 12 local regression tests passed.
+
+Unreleased: authenticated browser review with status filters, source evidence and both report downloads from one upload; add five web regression tests.

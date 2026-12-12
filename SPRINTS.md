@@ -13,3 +13,5 @@ Branded report and pilot protocol implemented. Nine tests passed on updated depe
 Optional bank transaction IDs, conservative duplicate handling and neighboring payout competition implemented. Twelve local tests passed and fictional demo generated. Visual/print validation remains outstanding.
 
 Web deployment: Vercel rejected Python 3.15; pin 3.14 for hosted builds and test both versions in CI. Persistent hosted database and live smoke tests outstanding.
+
+Sprint 4 increment: browser review, status filters, both report downloads from a single upload, authentication and client isolation regression tests. Local Python 3.15: 17 tests passed. Hosted verification pending.
