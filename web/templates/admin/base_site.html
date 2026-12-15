@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Deposit reconciliation{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'web/theme.css' %}">
+<link rel="stylesheet" href="{% static 'web/admin.css' %}">
+{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">Deposit reconciliation</a><span class="admin-section-label">Administration</span></div>
+{% endblock %}
+{% block footer %}
+<div id="footer" class="app-footer">Developed by Mad Mallard Solutions · Financial decisions remain with the bookkeeper.</div>
+{% endblock %}

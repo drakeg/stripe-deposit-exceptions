@@ -1,0 +1,8 @@
+:root {
+    --app-accent: #245467;
+    --app-bg: #f5f6f6;
+    --app-text: #203039;
+    --app-muted: #526169;
+    --app-border: #ccd5d8;
+    --app-font: system-ui, sans-serif;
+}
