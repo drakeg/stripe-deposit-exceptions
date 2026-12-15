@@ -165,3 +165,24 @@ class SecureBrowserFormTests(TestCase):
             "password2": "Strong-test-password-938!",
         }, secure=True, HTTP_REFERER="https://testserver/setup/")
         self.assertEqual(response.status_code, 302)
+
+class AdminThemeTests(TestCase):
+    def test_login_and_admin_use_shared_branding(self):
+        OwnerSetup.objects.create(pk=1)
+        login = self.client.get("/admin/login/")
+        self.assertContains(login, "web/theme.css")
+        self.assertContains(login, "web/admin.css")
+        owner = get_user_model().objects.create_superuser(
+            username="theme-owner", password="test-only-password-123")
+        self.client.force_login(owner)
+        for url in ("/admin/", "/admin/web/client/", "/admin/web/client/add/"):
+            response = self.client.get(url)
+            self.assertContains(response, "Deposit reconciliation")
+            self.assertContains(response, "web/admin.css")
+            self.assertContains(response, "Developed by Mad Mallard Solutions")
+        self.assertContains(self.client.get("/"), "web/theme.css")
+
+    def test_theme_assets_discoverable(self):
+        from django.contrib.staticfiles import finders
+        for path in ("web/theme.css", "web/admin.css"):
+            self.assertIsNotNone(finders.find(path))
