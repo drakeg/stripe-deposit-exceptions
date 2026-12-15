@@ -133,3 +133,35 @@ class FirstRunTests(TestCase):
     def test_setup_requires_normal_csrf_protection(self):
         from django.test import Client as Browser
         self.assertEqual(Browser(enforce_csrf_checks=True).post("/setup/",self.payload()).status_code,403)
+
+class SecureBrowserFormTests(TestCase):
+    def test_https_setup_preserves_same_origin_referrer(self):
+        from django.test import Client as Browser
+        browser = Browser(enforce_csrf_checks=True)
+        page = browser.get("/setup/", secure=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
+        data = {"csrfmiddlewaretoken": browser.cookies["csrftoken"].value,
+                "username": "owner", "email": "owner@example.test",
+                "password1": "Strong-test-password-938!",
+                "password2": "Strong-test-password-938!"}
+        for origin in ("null", "https://untrusted.example"):
+            self.assertEqual(browser.post("/setup/", data, secure=True,
+                                          HTTP_ORIGIN=origin).status_code, 403)
+        self.assertFalse(OwnerSetup.objects.exists())
+        response = browser.post("/setup/", data, secure=True,
+                                HTTP_ORIGIN="https://testserver")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(get_user_model().objects.get(username="owner").is_superuser)
+
+    def test_https_setup_accepts_same_origin_referer_fallback(self):
+        from django.test import Client as Browser
+        browser = Browser(enforce_csrf_checks=True)
+        browser.get("/setup/", secure=True)
+        response = browser.post("/setup/", {
+            "csrfmiddlewaretoken": browser.cookies["csrftoken"].value,
+            "username": "owner", "email": "owner@example.test",
+            "password1": "Strong-test-password-938!",
+            "password2": "Strong-test-password-938!",
+        }, secure=True, HTTP_REFERER="https://testserver/setup/")
+        self.assertEqual(response.status_code, 302)
