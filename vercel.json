@@ -1,1 +1,4 @@
-{"framework":"django","buildCommand":"BUILD_STATIC=1 python manage.py collectstatic --noinput"}
+{
+  "framework": "django",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then python manage.py migrate --noinput || exit 1; fi; BUILD_STATIC=1 python manage.py collectstatic --noinput"
+}

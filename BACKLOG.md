@@ -8,3 +8,5 @@
 Next: guided bank mapping configuration, browser visual/filter testing, production migrations and owner setup, Docker web service. Large interactive exports remain CLI-only.
 
 Next: Docker web service, production database initialization and browser-level pilot validation. Guided client configuration implemented.
+
+First-run owner setup implemented. Verify production migrations, administrator creation, login and reconciliation on Vercel. Remaining: Docker web service and pilot usability testing.

@@ -4,12 +4,13 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.core.exceptions import ValidationError
 import getpass
+from web.models import OwnerSetup
 
 class Command(BaseCommand):
     help = "Create the first administrator from a trusted operator terminal."
     def handle(self,*args,**kwargs):
         User=get_user_model()
-        if User.objects.exists():
+        if OwnerSetup.objects.exists() or User.objects.exists():
             raise CommandError("Initial setup closed. Use existing administration or trusted recovery.")
         username=input("Owner username: ").strip()
         password=getpass.getpass("Password: ")
@@ -24,9 +25,9 @@ class Command(BaseCommand):
             raise CommandError("Password does not meet security policy.") from None
         # Fixed primary key makes concurrent initial setup attempts collide.
         with transaction.atomic():
-            if User.objects.exists():
+            if OwnerSetup.objects.exists() or User.objects.exists():
                 raise CommandError("Initial setup closed.")
-            user.pk=1
+            OwnerSetup.objects.create(pk=1)
             user.is_staff=user.is_superuser=True
             user.set_password(password)
             user.save(force_insert=True)
