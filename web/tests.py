@@ -4,12 +4,13 @@ from pathlib import Path
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
-from .models import Client
+from .models import Client, OwnerSetup
 
 DEMO = Path(__file__).resolve().parent.parent / "demo"
 
 class ReviewTests(TestCase):
     def setUp(self):
+        OwnerSetup.objects.create(pk=1)
         User = get_user_model()
         self.member = User.objects.create_user(username="reviewer", password="test-only-password-123")
         self.other = User.objects.create_user(username="other", password="test-only-password-123")
@@ -101,3 +102,34 @@ class DeploymentHostTests(TestCase):
                   "assert '*' not in settings.ALLOWED_HOSTS; "
                   "assert '.vercel.app' not in settings.ALLOWED_HOSTS")
         subprocess.run([sys.executable,"-c",script],env=env,check=True)
+
+class FirstRunTests(TestCase):
+    def payload(self, username="firstowner"):
+        return {"username":username,"email":"owner@example.test","password1":"Strong-test-password-938!","password2":"Strong-test-password-938!"}
+    def test_empty_installation_redirects_to_setup(self):
+        self.assertRedirects(self.client.get("/login/"),"/setup/")
+        self.assertContains(self.client.get("/setup/"),"Create administrator")
+        self.assertRedirects(self.client.get("/admin/login/"),"/setup/")
+    def test_setup_creates_owner_and_closes(self):
+        response=self.client.post("/setup/",self.payload())
+        self.assertRedirects(response,"/admin/")
+        user=get_user_model().objects.get(username="firstowner")
+        self.assertTrue(user.is_superuser and user.is_staff)
+        self.assertTrue(user.check_password(self.payload()["password1"]))
+        self.client.logout()
+        self.assertRedirects(self.client.post("/setup/",self.payload("secondowner")),"/login/")
+        self.assertEqual(get_user_model().objects.count(),1)
+        user.delete()
+        self.assertRedirects(self.client.get("/setup/"),"/login/")
+    def test_existing_superuser_closes_setup(self):
+        get_user_model().objects.create_superuser(username="existing",password="Strong-test-password-938!")
+        self.assertRedirects(self.client.get("/setup/"),"/login/")
+    def test_invalid_password_does_not_close_setup(self):
+        data=self.payload()
+        data.update(password1="123",password2="123")
+        self.assertEqual(self.client.post("/setup/",data).status_code,200)
+        self.assertFalse(OwnerSetup.objects.exists())
+        self.assertFalse(get_user_model().objects.exists())
+    def test_setup_requires_normal_csrf_protection(self):
+        from django.test import Client as Browser
+        self.assertEqual(Browser(enforce_csrf_checks=True).post("/setup/",self.payload()).status_code,403)

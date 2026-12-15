@@ -8,3 +8,7 @@ class Client(models.Model):
     def __str__(self):
         return self.name
 
+
+class OwnerSetup(models.Model):
+    """Permanent record of initial owner creation, even if that user is later removed."""
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)

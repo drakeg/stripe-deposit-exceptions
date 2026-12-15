@@ -66,3 +66,13 @@ class ClientConfigurationForm(forms.ModelForm):
             client.save()
             self.save_m2m()
         return client
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
+
+class InitialOwnerForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+
+    class Meta(UserCreationForm.Meta):
+        model = get_user_model()
+        fields = ("username", "email")

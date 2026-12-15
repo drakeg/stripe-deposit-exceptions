@@ -10,3 +10,5 @@ Unreleased pilot hardening: optional bank IDs, retained duplicate-looking deposi
 Unreleased: authenticated browser review with status filters, source evidence and both report downloads from one upload; add five web regression tests.
 
 Unreleased: guided client administration, validated bank mappings and report branding; four additional web tests.
+
+Unreleased: browser-based first-run administrator setup without operator tokens; production migrations during Vercel build; permanent registration closure.

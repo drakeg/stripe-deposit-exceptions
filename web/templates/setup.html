@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Set up your administrator account</h1>
+<p>Welcome. Create the owner account for this installation. This page closes permanently after the first administrator is created.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Create administrator</button></form>
+{% endblock %}
