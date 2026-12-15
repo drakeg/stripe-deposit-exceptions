@@ -24,7 +24,7 @@ if not SECRET_KEY:
             pass
     SECRET_KEY = keyfile.read_text()
 ALLOWED_HOSTS = [s.strip() for s in os.environ.get("DJANGO_ALLOWED_HOSTS","localhost,127.0.0.1,[::1]").split(",") if s.strip()]
-for name in ("VERCEL_URL","VERCEL_PROJECT_PRODUCTION_URL"):
+for name in ("VERCEL_URL","VERCEL_PROJECT_PRODUCTION_URL","VERCEL_BRANCH_URL"):
     if os.environ.get(name):
         ALLOWED_HOSTS.append(os.environ[name])
 CSRF_TRUSTED_ORIGINS = ["https://" + h for h in ALLOWED_HOSTS if not h.startswith((".", "*"))] if HOSTED else []
