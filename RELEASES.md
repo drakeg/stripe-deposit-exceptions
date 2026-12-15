@@ -14,3 +14,5 @@ Unreleased: guided client administration, validated bank mappings and report bra
 Unreleased: browser-based first-run administrator setup without operator tokens; production migrations during Vercel build; permanent registration closure.
 
 Unreleased: fix same-origin HTTPS form submissions on hosted deployments while retaining cross-origin CSRF protection.
+
+Unreleased: unified application and administration branding, colors, typography and footer; native admin permissions retained.

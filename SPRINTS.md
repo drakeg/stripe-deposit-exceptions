@@ -21,3 +21,7 @@ Sprint 4: guided client configuration and mapping implemented; existing configur
 First-run owner setup: implemented browser onboarding with atomic singleton initialization, permanent closure, migration of existing admins, and production build migrations. Local regression suite: 27 tests passed.
 
 First-run HTTPS CSRF regression: use same-origin referrer policy, retain CSRF checks, and reject null and cross-origin submissions. All 29 local tests passed.
+
+Admin theme increment: shared application design tokens and branded native Django admin; regression coverage added. Browser visual review pending.
+
+Verification: 19 Django and 12 reconciliation tests passed locally on Python 3.15; collectstatic and diff checks passed.

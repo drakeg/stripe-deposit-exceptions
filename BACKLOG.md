@@ -10,3 +10,5 @@ Next: guided bank mapping configuration, browser visual/filter testing, producti
 Next: Docker web service, production database initialization and browser-level pilot validation. Guided client configuration implemented.
 
 First-run owner setup implemented. Verify production migrations, administrator creation, login and reconciliation on Vercel. Remaining: Docker web service and pilot usability testing.
+
+Admin theme: verify desktop/mobile rendering and hosted static assets after merge.

@@ -1,0 +1,53 @@
+html[data-theme="light"], html[data-theme="dark"], :root {
+    color-scheme: light;
+    --primary: #245467;
+    --secondary: #245467;
+    --accent: #ffffff;
+    --primary-fg: #ffffff;
+    --body-fg: #203039;
+    --body-bg: #f5f6f6;
+    --body-quiet-color: #526169;
+    --body-loud-color: #203039;
+    --header-color: #203039;
+    --header-branding-color: #203039;
+    --header-bg: #ffffff;
+    --header-link-color: #245467;
+    --breadcrumbs-fg: #526169;
+    --breadcrumbs-link-fg: #245467;
+    --breadcrumbs-bg: #e8edef;
+    --link-fg: #245467;
+    --link-hover-color: #163c4b;
+    --link-selected-fg: #163c4b;
+    --hairline-color: #e3e8ea;
+    --border-color: #ccd5d8;
+    --darkened-bg: #edf1f2;
+    --selected-bg: #e8edef;
+    --selected-row: #e5eff3;
+    --button-bg: #245467;
+    --button-hover-bg: #163c4b;
+    --default-button-bg: #245467;
+    --default-button-hover-bg: #163c4b;
+    --close-button-bg: #526169;
+    --close-button-hover-bg: #203039;
+    --font-family-primary: system-ui, sans-serif;
+}
+body { font-family: var(--app-font); }
+#container { max-width: 1240px; margin: 24px auto; width: calc(100% - 32px); background: white; border-top: 4px solid var(--app-accent); min-height: calc(100vh - 48px); }
+#header { border-bottom: 1px solid var(--app-border); padding: 18px 24px; }
+#site-name a { font-weight: 700; font-size: 20px; }
+.admin-section-label { display: block; font-size: 13px; color: var(--app-muted); margin-top: 4px; }
+#user-tools { text-transform: none; font-size: 13px; }
+#user-tools button { color: var(--app-accent); }
+#user-tools .theme-toggle { display: none; }
+.module h2, .module caption, .inline-group h2 { background: var(--app-accent); color: white; }
+.module { border: 1px solid var(--app-border); }
+.app-footer { margin: 24px; padding: 12px 0; border-top: 1px solid var(--app-border); color: var(--app-muted); font-size: 13px; }
+.login #container { max-width: 480px; min-height: 0; margin: 60px auto; }
+.login #header { height: auto; }
+.login #content { padding: 28px; }
+.login .submit-row { padding: 0; }
+@media (max-width: 767px) {
+    #container { width: 100%; margin: 0; min-height: 100vh; }
+    #header { padding: 16px; }
+    .login #container { margin: 0 auto; width: 100%; }
+}
