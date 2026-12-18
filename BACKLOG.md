@@ -12,3 +12,5 @@ Next: Docker web service, production database initialization and browser-level p
 First-run owner setup implemented. Verify production migrations, administrator creation, login and reconciliation on Vercel. Remaining: Docker web service and pilot usability testing.
 
 Admin theme: verify desktop/mobile rendering and hosted static assets after merge.
+
+Local Docker web pilot implemented pending CI smoke validation; remaining: hardened production self-hosting, authenticated desktop/mobile usability and keyboard review, application-wide customer branding configuration, backup/restore trial and pilot export validation.
