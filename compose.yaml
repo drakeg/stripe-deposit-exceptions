@@ -8,3 +8,28 @@ services:
       - ./output:/output
     command: [--stripe, /input/stripe.csv, --bank, /input/bank.csv, --config, /input/config.json, --close, '2026-11-30', --out, /output]
 
+  web:
+    profiles: [web]
+    build: .
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        python manage.py migrate --noinput
+        python manage.py collectstatic --noinput
+        exec python manage.py runserver 0.0.0.0:8000 --noreload
+    environment:
+      APP_DATA_DIR: /app/data
+      DJANGO_ALLOWED_HOSTS: "${WEB_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+    ports:
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8000}:8000"
+    volumes:
+      - web-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  web-data:
