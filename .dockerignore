@@ -4,3 +4,9 @@
 !report.html.j2
 !licenses/
 !licenses/*.txt
+!manage.py
+!web/
+!web/**/
+!web/**/*.py
+!web/templates/**/*.html
+!web/static/**/*.css

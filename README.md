@@ -1,6 +1,6 @@
 # Stripe Deposit Exceptions
 
-[![Python](https://img.shields.io/badge/Python-3.15-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-2.0.1-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
+[![Python](https://img.shields.io/badge/Python-3.14%20%7C%203.15-blue?logo=python)](https://www.python.org/) [![DuckDB](https://img.shields.io/badge/DuckDB-2.0.1-yellow?logo=duckdb)](https://duckdb.org/) [![Jinja](https://img.shields.io/badge/Jinja-3.1.6-blue?logo=jinja)](https://jinja.palletsprojects.com/) [![Django](https://img.shields.io/badge/Django-6.1.4-092e20?logo=django)](https://www.djangoproject.com/) [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docs.docker.com/compose/)
 
 [![CI](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/stripe-deposit-exceptions/actions/workflows/ci.yml) [![PRs](https://img.shields.io/github/issues-pr/drakeg/stripe-deposit-exceptions)](https://github.com/drakeg/stripe-deposit-exceptions/pulls)
 
@@ -27,3 +27,13 @@ Client setup: in Django administration, choose Clients → Add. Assign members, 
 
 ### First-run owner setup
 Open the application URL. When no administrator has been created, the login page redirects to /setup/; enter a username, email and password. No setup token or terminal command is required. Registration closes permanently after successful setup. Keep an uninitialized deployment private or under existing hosting access restrictions until the owner claims it; the first visitor who completes setup becomes administrator. Production Vercel builds automatically apply database migrations before collecting static assets; preview databases must be initialized separately and should be isolated from production. The Django application signing secret remains required for hosted session security; it is not a setup token.
+
+## Local Docker web pilot
+
+```sh
+docker compose --profile web up --build -d --wait web
+```
+
+Open http://127.0.0.1:8000. Finish first-run owner setup before exposing access to others. This local test/pilot service uses Django's development server, not a production WSGI service. It defaults to loopback-only access, runs migrations on startup, and persists SQLite and the generated Django signing key in the `web-data` named volume; no database URL or setup token is required. Set `WEB_PORT=8080` to avoid local port conflicts. For trusted LAN testing only after claiming the owner account, set `WEB_BIND_ADDRESS=0.0.0.0` and `WEB_ALLOWED_HOSTS=localhost,127.0.0.1,<your-LAN-IP>`; use a protected network, not an internet-facing port. The service uses HTTP; do not enter real customer data over an untrusted network.
+
+Stop without deleting data: `docker compose --profile web down`. Do not use `down --volumes` on an existing installation. Back up the named volume securely with the service stopped before upgrading; restore both the SQLite database and signing key together. The original isolated CLI service remains available with `docker compose run --rm reconcile`. Hosted Vercel configuration is unchanged. Production self-hosting with a hardened WSGI server and HTTPS remains a separate backlog item.

@@ -25,3 +25,6 @@ First-run HTTPS CSRF regression: use same-origin referrer policy, retain CSRF ch
 Admin theme increment: shared application design tokens and branded native Django admin; regression coverage added. Browser visual review pending.
 
 Verification: 19 Django and 12 reconciliation tests passed locally on Python 3.15; collectstatic and diff checks passed.
+
+## Local web pilot increment
+Acceptance: opt-in Docker web service, default localhost-only bind, configurable port, persistent database and signing key, migration/static collection at startup, health check, unchanged isolated CLI and Vercel path. CI smoke test covers first-run redirect, setup form, static assets, system check and volume persistence after container replacement. Local Docker runtime unavailable; YAML structural checks passed locally. CI run 50296437006 passed Python 3.14/3.15, Docker startup, first-run redirect, static asset and volume persistence checks.

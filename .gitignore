@@ -32,3 +32,5 @@
 !/.python-version
 .vercel
 .env*
+!/web/templates/admin/*.html
+!/web/static/web/*.css
